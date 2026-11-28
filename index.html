@@ -122,7 +122,11 @@ $("go").onclick=async()=>{
   try{
     const res=await fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({image:b64,note:$("note").value.trim()})});
     if(res.status===401){try{localStorage.removeItem("appkey")}catch(e){}throw {m:"Contraseña incorrecta. Vuelve a pulsar Analizar."}}
-    if(!res.ok)throw {m:"No se pudo analizar la foto. Prueba de nuevo."};
+    if(!res.ok){
+      let detail="";
+      try{const err=await res.json();detail=err.detail||err.error||"";}catch(_){}
+      throw {m:"No se pudo analizar la foto"+(detail?" ("+detail+")":" (error "+res.status+")")+". Prueba de nuevo."};
+    }
     const r=await res.json();
     const k=Math.round(Number(r.kcal)), p=Math.round(Number(r.proteina_g));
     if(!isFinite(k)||!isFinite(p))throw {m:"Respuesta no válida. Prueba de nuevo."};
