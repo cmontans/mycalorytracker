@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volumen: calorías y proteína</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--bd:#e4e4de;--acc:#2f7d4f;--acc2:#c9772b;--track:#ecece6;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#161715;--fg:#efefe9;--mut:#a3a39b;--card:#20211e;--bd:#33342f;--acc:#5fc287;--acc2:#e6a15c;--track:#2c2d29;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.35rem;margin:0 0 2px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-size:1.5rem;font-weight:650}
+.mut{color:var(--mut);font-size:.85rem}
+.bar{height:10px;background:var(--track);border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .3s}
+.bar.p>i{background:var(--acc2)}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:var(--track);color:var(--fg)}
+button:disabled{opacity:.5;cursor:default}
+input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);margin:10px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+img#pv{display:none;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:10px}
+.meal{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.meal:first-child{border-top:0}
+.meal b{display:block}
+.x{background:none;color:var(--mut);padding:2px 8px;font-size:1.2rem}
+#msg{font-size:.9rem;margin-top:8px}
+.week{font-size:.85rem;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Volumen hasta febrero</h1>
+  <p class="sub" id="day"></p>
+
+  <section class="card">
+    <div class="row"><span class="mut">Calorías</span><span><span class="big" id="kc">0</span> <span class="mut" id="kg"></span></span></div>
+    <div class="bar"><i id="kb"></i></div>
+    <div class="row"><span class="mut">Proteína</span><span><span class="big" id="pr">0</span> <span class="mut" id="pg"></span></span></div>
+    <div class="bar p"><i id="pb"></i></div>
+    <p class="week">Objetivos: lun, mar, jue, vie y sáb 2.500 kcal · miércoles 2.800 · domingo 2.900. Proteína ~140 g (rango 115-155).</p>
+  </section>
+
+  <section class="card">
+    <strong>Añadir comida</strong>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="btns" style="margin-top:10px">
+      <button id="pick">Hacer o elegir foto</button>
+      <button id="go" class="sec" disabled>Analizar</button>
+    </div>
+    <img id="pv" alt="Foto de la comida">
+    <input type="text" id="note" placeholder="Nota opcional (ej. 200 g de arroz, aceite de oliva)">
+    <div id="msg" class="mut">Las cifras son aproximadas: la IA estima raciones a ojo.</div>
+  </section>
+
+  <section class="card">
+    <div class="row"><strong>Hoy</strong><button class="sec" id="clr">Vaciar</button></div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DAYS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const d=new Date(), dow=d.getDay();
+const KG=dow===0?2900:dow===3?2800:2500, PG=140;
+const KEY="meals:"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+let meals=[], b64=null;
+try{meals=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){meals=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(meals))}catch(e){}};
+$("day").textContent=DAYS[dow][0].toUpperCase()+DAYS[dow].slice(1)+": objetivo "+KG.toLocaleString("es-ES")+" kcal y ~"+PG+" g de proteína";
+$("kg").textContent="/ "+KG; $("pg").textContent="/ "+PG+" g";
+
+function render(){
+  const k=meals.reduce((a,m)=>a+m.k,0), p=meals.reduce((a,m)=>a+m.p,0);
+  $("kc").textContent=Math.round(k); $("pr").textContent=Math.round(p);
+  $("kb").style.width=Math.min(100,k/KG*100)+"%"; $("pb").style.width=Math.min(100,p/PG*100)+"%";
+  const L=$("list"); L.textContent="";
+  if(!meals.length){const e=document.createElement("div");e.className="mut";e.textContent="Aún no has añadido nada hoy.";L.appendChild(e);return}
+  meals.forEach((m,i)=>{
+    const r=document.createElement("div");r.className="meal";
+    const t=document.createElement("div");
+    const b=document.createElement("b");b.textContent=m.n;
+    const s=document.createElement("span");s.className="mut";s.textContent=m.k+" kcal · "+m.p+" g proteína"+(m.t?" · "+m.t:"");
+    t.append(b,s);
+    const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Borrar");
+    x.onclick=()=>{meals.splice(i,1);save();render()};
+    r.append(t,x);L.appendChild(r);
+  });
+}
+render();
+
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    const bm=await createImageBitmap(f), s=Math.min(1,1024/Math.max(bm.width,bm.height));
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const url=c.toDataURL("image/jpeg",.82);
+    b64=url.split(",")[1];
+    $("pv").src=url;$("pv").style.display="block";
+    $("go").disabled=false;$("go").className="";$("msg").textContent="Foto lista. Pulsa Analizar.";
+  }catch(err){$("msg").textContent="No se pudo leer la foto."}
+};
+
+function getKey(){
+  let k=null;try{k=localStorage.getItem("appkey")}catch(e){}
+  if(!k){k=prompt("Contraseña de la app:");if(k){try{localStorage.setItem("appkey",k)}catch(e){}}}
+  return k;
+}
+
+$("go").onclick=async()=>{
+  if(!b64)return;
+  const key=getKey(); if(!key)return;
+  $("go").disabled=true;$("msg").textContent="Analizando…";
+  try{
+    const res=await fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({image:b64,note:$("note").value.trim()})});
+    if(res.status===401){try{localStorage.removeItem("appkey")}catch(e){}throw {m:"Contraseña incorrecta. Vuelve a pulsar Analizar."}}
+    if(!res.ok)throw {m:"No se pudo analizar la foto. Prueba de nuevo."};
+    const r=await res.json();
+    const k=Math.round(Number(r.kcal)), p=Math.round(Number(r.proteina_g));
+    if(!isFinite(k)||!isFinite(p))throw {m:"Respuesta no válida. Prueba de nuevo."};
+    meals.push({n:String(r.nombre||"Comida").slice(0,60),k,p,t:String(r.nota||"").slice(0,120)});
+    save();render();
+    b64=null;$("pv").style.display="none";$("note").value="";$("file").value="";
+    $("msg").textContent="Añadido. Recuerda que es una estimación.";
+  }catch(e){
+    $("msg").textContent=(e&&e.m)||"Error de conexión. Prueba de nuevo.";
+    $("go").disabled=false;
+  }
+};
+$("clr").onclick=()=>{if(meals.length&&confirm("¿Vaciar las comidas de hoy?")){meals=[];save();render()}};
+</script>
+</body>
+</html>
