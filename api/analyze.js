@@ -2,33 +2,14 @@
 // Variables de entorno necesarias: ANTHROPIC_API_KEY y APP_PASSWORD.
 // Opcional: MODEL (por defecto claude-haiku-5-5).
 
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
-    return req.body;
-  }
-  if (typeof req.body === "string") {
-    return JSON.parse(req.body);
-  }
-  if (Buffer.isBuffer(req.body)) {
-    return JSON.parse(req.body.toString("utf8"));
-  }
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
-  }
-  if (!chunks.length) return {};
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-}
+const { checkAuth, readJsonBody } = require("./_lib");
 
 module.exports = async (req, res) => {
+  res.setHeader("cache-control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
   // Contraseña propia para que nadie más gaste tu clave de la API.
-  const expectedPassword = (process.env.APP_PASSWORD || "").trim();
-  const receivedPassword = String(req.headers["x-app-key"] || "").trim();
-  if (!expectedPassword || receivedPassword !== expectedPassword) {
-    return res.status(401).json({ error: "unauthorized" });
-  }
+  if (!checkAuth(req, res)) return;
 
   const apiKey = (process.env.ANTHROPIC_API_KEY || "").trim();
   if (!apiKey) {

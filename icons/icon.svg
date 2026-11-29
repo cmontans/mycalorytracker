@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2f7d4f"/>
+      <stop offset="100%" stop-color="#1d5636"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Anillo de calorías -->
+  <circle cx="256" cy="256" r="154" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="30"/>
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#ffffff" stroke-width="30"
+          stroke-linecap="round" stroke-dasharray="730 968" transform="rotate(-90 256 256)"/>
+  <!-- Anillo interior proteína -->
+  <circle cx="256" cy="256" r="106" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="22"/>
+  <circle cx="256" cy="256" r="106" fill="none" stroke="#f0a85a" stroke-width="22"
+          stroke-linecap="round" stroke-dasharray="520 666" transform="rotate(-90 256 256)"/>
+  <!-- Tendencia de peso central -->
+  <polyline points="204,278 238,260 268,268 310,224" fill="none" stroke="#ffffff"
+            stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="310" cy="224" r="14" fill="#f0a85a"/>
+</svg>

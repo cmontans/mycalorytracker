@@ -3,143 +3,1375 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Volumen: calorías y proteína</title>
+<title>MyCaloryTracker — Calorías, Proteína y Peso</title>
+<meta name="description" content="Seguimiento diario de calorías, proteína, peso corporal y analítica avanzada con estimación por foto.">
+<meta name="theme-color" content="#2f7d4f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161715" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calorías">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <style>
-:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--bd:#e4e4de;--acc:#2f7d4f;--acc2:#c9772b;--track:#ecece6;color-scheme:light;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#161715;--fg:#efefe9;--mut:#a3a39b;--card:#20211e;--bd:#33342f;--acc:#5fc287;--acc2:#e6a15c;--track:#2c2d29;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
-h1{font-size:1.35rem;margin:0 0 2px}
-.sub{color:var(--mut);font-size:.9rem;margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.big{font-size:1.5rem;font-weight:650}
-.mut{color:var(--mut);font-size:.85rem}
+:root{
+  --bg:#f6f6f2;--fg:#181917;--mut:#676862;--card:#ffffff;--bd:#e4e4dc;
+  --acc:#2f7d4f;--acc-soft:rgba(47,125,79,.12);
+  --acc2:#c9772b;--acc2-soft:rgba(201,119,43,.13);
+  --blue:#2c6fb8;--blue-soft:rgba(44,111,184,.12);
+  --danger:#c43e3e;--track:#eaeae2;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#131412;--fg:#f0f0ea;--mut:#9c9d95;--card:#1c1e1b;--bd:#2e302b;
+    --acc:#5fc287;--acc-soft:rgba(95,194,135,.15);
+    --acc2:#e6a15c;--acc2-soft:rgba(230,161,92,.16);
+    --blue:#6aa8f0;--blue-soft:rgba(106,168,240,.16);
+    --danger:#e86b6b;--track:#2a2c27;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+main{max-width:580px;margin:0 auto;padding:14px 14px 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+header.top h1{font-size:1.25rem;margin:0;letter-spacing:-.01em}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--bd);color:var(--mut);cursor:pointer;white-space:nowrap}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sync-pill.ok .sync-dot{background:var(--acc)}
+.sync-pill.busy .sync-dot{background:var(--acc2)}
+.sync-pill.warn .sync-dot{background:var(--danger)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row.base{align-items:baseline}
+.big{font-size:1.45rem;font-weight:700;letter-spacing:-.02em}
+.mut{color:var(--mut);font-size:.84rem}
+.small{font-size:.78rem;color:var(--mut)}
 .bar{height:10px;background:var(--track);border-radius:6px;overflow:hidden;margin:6px 0 12px}
-.bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .3s}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .28s ease}
 .bar.p>i{background:var(--acc2)}
-button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button{font:inherit;border:0;border-radius:11px;padding:10px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;transition:opacity .15s}
+button:active{opacity:.82}
 button.sec{background:var(--track);color:var(--fg)}
-button:disabled{opacity:.5;cursor:default}
-input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);margin:10px 0}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-img#pv{display:none;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:10px}
-.meal{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
-.meal:first-child{border-top:0}
-.meal b{display:block}
-.x{background:none;color:var(--mut);padding:2px 8px;font-size:1.2rem}
-#msg{font-size:.9rem;margin-top:8px}
-.week{font-size:.85rem;color:var(--mut);margin:0}
+button.ghost{background:none;color:var(--mut);padding:6px 10px}
+button.danger{background:rgba(196,62,62,.14);color:var(--danger)}
+button.sm{padding:6px 11px;font-size:.82rem;border-radius:9px}
+button:disabled{opacity:.48;cursor:default}
+input[type=text],input[type=number],input[type=date]{
+  width:100%;font:inherit;padding:10px 11px;border-radius:10px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--fg);
+}
+label.fld{display:block;margin-bottom:10px}
+label.fld span{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--track);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;color:var(--mut);padding:6px 11px;border-radius:8px;font-size:.82rem;font-weight:600}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.datebar .dcenter{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.datebar input[type=date]{width:auto;padding:6px 10px;font-size:.88rem;text-align:center}
+img#pv{display:none;width:100%;max-height:250px;object-fit:cover;border-radius:11px;margin:10px 0 6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0;padding-top:4px}
+.item b{display:block;font-size:.95rem}
+.x{background:none;color:var(--mut);padding:4px 9px;font-size:1.2rem;line-height:1}
+#msg,#wmsg,#smsg{font-size:.86rem;margin-top:8px}
+.kpi{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px}
+.kpi .k-lbl{font-size:.76rem;color:var(--mut);margin-bottom:3px}
+.kpi .k-val{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+.kpi .k-sub{font-size:.75rem;color:var(--mut);margin-top:2px}
+.kpi.good .k-val{color:var(--acc)}
+.kpi.warn .k-val{color:var(--acc2)}
+.kpi.info .k-val{color:var(--blue)}
+.chart-wrap{width:100%;overflow:hidden;margin-top:8px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--mut);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+table.tbl th,table.tbl td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--bd)}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left}
+table.tbl th{color:var(--mut);font-weight:600;font-size:.76rem}
+.banner{background:var(--acc-soft);border:1px solid var(--acc);color:var(--fg);border-radius:13px;padding:10px 12px;margin-bottom:12px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:.86rem}
+.banner.show{display:flex}
+.view{display:none}
+.view.on{display:block}
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--card);border-top:1px solid var(--bd);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+}
+nav.tabs button{
+  background:none;color:var(--mut);padding:6px 4px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;font-weight:600;
+}
+nav.tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--acc);background:var(--acc-soft)}
 </style>
 </head>
 <body>
 <main>
-  <h1>Volumen hasta febrero</h1>
-  <p class="sub" id="day"></p>
-
-  <section class="card">
-    <div class="row"><span class="mut">Calorías</span><span><span class="big" id="kc">0</span> <span class="mut" id="kg"></span></span></div>
-    <div class="bar"><i id="kb"></i></div>
-    <div class="row"><span class="mut">Proteína</span><span><span class="big" id="pr">0</span> <span class="mut" id="pg"></span></span></div>
-    <div class="bar p"><i id="pb"></i></div>
-    <p class="week">Objetivos: lun, mar, jue, vie y sáb 2.500 kcal · miércoles 2.800 · domingo 2.900. Proteína ~140 g (rango 115-155).</p>
-  </section>
-
-  <section class="card">
-    <strong>Añadir comida</strong>
-    <input type="file" id="file" accept="image/*" hidden>
-    <div class="btns" style="margin-top:10px">
-      <button id="pick">Hacer o elegir foto</button>
-      <button id="go" class="sec" disabled>Analizar</button>
+  <header class="top">
+    <div>
+      <h1>MyCaloryTracker</h1>
+      <div class="small" id="subtitle"></div>
     </div>
-    <img id="pv" alt="Foto de la comida">
-    <input type="text" id="note" placeholder="Nota opcional (ej. 200 g de arroz, aceite de oliva)">
-    <div id="msg" class="mut">Las cifras son aproximadas: la IA estima raciones a ojo.</div>
+    <button class="sync-pill" id="syncBtn" title="Sincronizar con la nube">
+      <span class="sync-dot"></span>
+      <span id="syncTxt">Local</span>
+    </button>
+  </header>
+
+  <div class="banner" id="installBanner">
+    <span>Instala la app en tu móvil para usarla como PWA offline.</span>
+    <div class="btns">
+      <button class="sm" id="installBtn">Instalar</button>
+      <button class="sm ghost" id="dismissInstall">×</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: HOY -->
+  <section id="v-today" class="view on">
+    <div class="datebar">
+      <button class="sec sm" id="prevDay" aria-label="Día anterior">‹</button>
+      <div class="dcenter">
+        <input type="date" id="datePick" aria-label="Fecha">
+        <button class="sec sm" id="goToday">Hoy</button>
+      </div>
+      <button class="sec sm" id="nextDay" aria-label="Día siguiente">›</button>
+    </div>
+
+    <section class="card">
+      <div class="row base">
+        <span class="mut">Calorías</span>
+        <span><span class="big" id="kc">0</span> <span class="mut" id="kg"></span></span>
+      </div>
+      <div class="bar"><i id="kb"></i></div>
+      <div class="row base">
+        <span class="mut">Proteína</span>
+        <span><span class="big" id="pr">0</span> <span class="mut" id="pg"></span></span>
+      </div>
+      <div class="bar p"><i id="pb"></i></div>
+      <div class="row small">
+        <span id="daySummary"></span>
+        <span id="dayWeightBadge"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-bottom:10px">
+        <strong>Añadir comida</strong>
+        <div class="seg" role="tablist">
+          <button id="modePhoto" class="on" type="button">Foto IA</button>
+          <button id="modeManual" type="button">Manual</button>
+        </div>
+      </div>
+
+      <div id="panePhoto">
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="btns">
+          <button id="pick" type="button">Hacer o elegir foto</button>
+          <button id="go" class="sec" type="button" disabled>Analizar</button>
+        </div>
+        <img id="pv" alt="Foto de la comida">
+        <input type="text" id="note" placeholder="Nota opcional (ej. 200 g de arroz, aceite de oliva)" style="margin-top:10px">
+        <div id="msg" class="mut">Las cifras son aproximadas: la IA estima raciones a ojo.</div>
+      </div>
+
+      <form id="paneManual" style="display:none">
+        <label class="fld">
+          <span>Nombre del plato</span>
+          <input type="text" id="mName" placeholder="Ej. Batido de proteína con avena" required maxlength="80">
+        </label>
+        <div class="grid2">
+          <label class="fld">
+            <span>Calorías (kcal)</span>
+            <input type="number" id="mKcal" inputmode="numeric" min="0" max="15000" placeholder="520" required>
+          </label>
+          <label class="fld">
+            <span>Proteína (g)</span>
+            <input type="number" id="mProt" inputmode="numeric" min="0" max="1000" placeholder="38" required>
+          </label>
+        </div>
+        <label class="fld">
+          <span>Nota opcional</span>
+          <input type="text" id="mNote" placeholder="Ej. 40 g whey + 80 g avena" maxlength="160">
+        </label>
+        <button type="submit">Guardar comida</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-bottom:6px">
+        <strong id="mealsTitle">Comidas del día</strong>
+        <button class="sec sm" id="clr" type="button">Vaciar</button>
+      </div>
+      <div id="list"></div>
+    </section>
   </section>
 
-  <section class="card">
-    <div class="row"><strong>Hoy</strong><button class="sec" id="clr">Vaciar</button></div>
-    <div id="list"></div>
+  <!-- TAB 2: PESO -->
+  <section id="v-weight" class="view">
+    <section class="card">
+      <strong style="display:block;margin-bottom:10px">Registrar peso corporal</strong>
+      <form id="weightForm">
+        <div class="grid2">
+          <label class="fld">
+            <span>Fecha</span>
+            <input type="date" id="wDate" required>
+          </label>
+          <label class="fld">
+            <span>Peso (kg)</span>
+            <input type="number" id="wKg" step="0.1" min="20" max="350" inputmode="decimal" placeholder="76.4" required>
+          </label>
+        </div>
+        <label class="fld">
+          <span>Nota opcional</span>
+          <input type="text" id="wNote" placeholder="Ej. en ayunas, post-entreno…" maxlength="140">
+        </label>
+        <button type="submit">Guardar peso</button>
+        <div id="wmsg" class="mut"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <strong style="display:block;margin-bottom:10px">Resumen actual</strong>
+      <div class="grid2" id="weightKpis"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-bottom:6px">
+        <strong>Historial de peso</strong>
+        <span class="small" id="weightCount"></span>
+      </div>
+      <div id="weightList"></div>
+    </section>
+  </section>
+
+  <!-- TAB 3: ANALÍTICA -->
+  <section id="v-analytics" class="view">
+    <div class="row" style="margin-bottom:12px">
+      <strong>Analítica avanzada</strong>
+      <div class="seg" id="rangeSeg">
+        <button data-r="7" type="button">7d</button>
+        <button data-r="14" type="button">14d</button>
+        <button data-r="30" class="on" type="button">30d</button>
+        <button data-r="90" type="button">90d</button>
+        <button data-r="all" type="button">Todo</button>
+      </div>
+    </div>
+
+    <div class="grid2" id="analyticsKpis" style="margin-bottom:12px"></div>
+
+    <section class="card">
+      <div class="row">
+        <strong>Evolución del peso</strong>
+        <span class="small" id="wChartInfo"></span>
+      </div>
+      <div class="chart-wrap" id="weightChart"></div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>Peso diario</span>
+        <span><i style="background:var(--acc)"></i>Media móvil 7d</span>
+        <span><i style="background:var(--acc2)"></i>Tendencia lineal</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <strong>Calorías diarias vs objetivo</strong>
+        <span class="small" id="kChartInfo"></span>
+      </div>
+      <div class="chart-wrap" id="kcalChart"></div>
+      <div class="legend">
+        <span><i style="background:var(--acc)"></i>En objetivo (±10%)</span>
+        <span><i style="background:var(--acc2)"></i>Fuera de rango</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <strong>Proteína diaria</strong>
+        <span class="small" id="pChartInfo"></span>
+      </div>
+      <div class="chart-wrap" id="protChart"></div>
+      <div class="legend">
+        <span><i style="background:var(--acc2)"></i>≥ objetivo</span>
+        <span><i style="background:var(--mut)"></i>Por debajo</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong style="display:block;margin-bottom:4px">Resumen semanal</strong>
+      <div class="small">Media de peso, cambio semanal y medias diarias de los días registrados.</div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="weeklyTable">
+          <thead>
+            <tr><th>Semana</th><th>Peso</th><th>Δ Peso</th><th>Kcal</th><th>Prot</th><th>Días</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- TAB 4: AJUSTES Y DATOS -->
+  <section id="v-settings" class="view">
+    <section class="card">
+      <strong style="display:block;margin-bottom:10px">Objetivos diarios y de volumen</strong>
+      <form id="settingsForm">
+        <div class="grid3">
+          <label class="fld">
+            <span>Kcal base</span>
+            <input type="number" id="sKcalDef" min="800" max="10000" required>
+          </label>
+          <label class="fld">
+            <span>Miércoles</span>
+            <input type="number" id="sKcalWed" min="800" max="10000" required>
+          </label>
+          <label class="fld">
+            <span>Domingo</span>
+            <input type="number" id="sKcalSun" min="800" max="10000" required>
+          </label>
+        </div>
+        <div class="grid3">
+          <label class="fld">
+            <span>Proteína (g)</span>
+            <input type="number" id="sProtGoal" min="30" max="500" required>
+          </label>
+          <label class="fld">
+            <span>Mín. prot (g)</span>
+            <input type="number" id="sProtMin" min="20" max="500" required>
+          </label>
+          <label class="fld">
+            <span>Ritmo kg/sem</span>
+            <input type="number" id="sKgWeek" step="0.05" min="-2" max="2" required>
+          </label>
+        </div>
+        <button type="submit">Guardar objetivos</button>
+        <div id="smsg" class="mut"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <strong style="display:block;margin-bottom:6px">Sincronización en la nube (Vercel)</strong>
+      <div class="mut" id="cloudDetail" style="margin-bottom:10px"></div>
+      <div class="btns">
+        <button class="sm" id="btnPull" type="button">Sincronizar ahora</button>
+        <button class="sm sec" id="btnPushLocal" type="button">Fusionar local → nube</button>
+        <button class="sm sec" id="btnChangeKey" type="button">Cambiar contraseña</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong style="display:block;margin-bottom:6px">Copias de seguridad</strong>
+      <div class="mut" style="margin-bottom:10px">Exporta todo tu historial (comidas, pesos y ajustes) en JSON o CSV, o restaura una copia.</div>
+      <div class="btns">
+        <button class="sm sec" id="btnExportJson" type="button">Exportar JSON</button>
+        <button class="sm sec" id="btnExportCsv" type="button">Exportar CSV</button>
+        <button class="sm sec" id="btnImportJson" type="button">Importar JSON</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong style="display:block;margin-bottom:6px">Instalar como App (PWA)</strong>
+      <div class="mut" id="pwaHint">
+        En <b>Android / Chrome</b>: menú ⋮ → <i>Instalar aplicación</i>.<br>
+        En <b>iPhone / Safari</b>: botón Compartir → <i>Añadir a pantalla de inicio</i>.
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button class="sm" id="installBtnSettings" type="button" style="display:none">Instalar app ahora</button>
+      </div>
+    </section>
   </section>
 </main>
+
+<nav class="tabs" aria-label="Navegación principal">
+  <button class="on" data-tab="today" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
+    <span>Hoy</span>
+  </button>
+  <button data-tab="weight" type="button">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v4l2.5 1.5"/></svg>
+    <span>Peso</span>
+  </button>
+  <button data-tab="analytics" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3 19h18M6 15l4-5 4 3 5-7"/></svg>
+    <span>Analítica</span>
+  </button>
+  <button data-tab="settings" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1z"/></svg>
+    <span>Ajustes</span>
+  </button>
+</nav>
+
 <script>
-const $=id=>document.getElementById(id);
-const DAYS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-const d=new Date(), dow=d.getDay();
-const KG=dow===0?2900:dow===3?2800:2500, PG=140;
-const KEY="meals:"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-let meals=[], b64=null;
-try{meals=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){meals=[]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(meals))}catch(e){}};
-$("day").textContent=DAYS[dow][0].toUpperCase()+DAYS[dow].slice(1)+": objetivo "+KG.toLocaleString("es-ES")+" kcal y ~"+PG+" g de proteína";
-$("kg").textContent="/ "+KG; $("pg").textContent="/ "+PG+" g";
-
-function render(){
-  const k=meals.reduce((a,m)=>a+m.k,0), p=meals.reduce((a,m)=>a+m.p,0);
-  $("kc").textContent=Math.round(k); $("pr").textContent=Math.round(p);
-  $("kb").style.width=Math.min(100,k/KG*100)+"%"; $("pb").style.width=Math.min(100,p/PG*100)+"%";
-  const L=$("list"); L.textContent="";
-  if(!meals.length){const e=document.createElement("div");e.className="mut";e.textContent="Aún no has añadido nada hoy.";L.appendChild(e);return}
-  meals.forEach((m,i)=>{
-    const r=document.createElement("div");r.className="meal";
-    const t=document.createElement("div");
-    const b=document.createElement("b");b.textContent=m.n;
-    const s=document.createElement("span");s.className="mut";s.textContent=m.k+" kcal · "+m.p+" g proteína"+(m.t?" · "+m.t:"");
-    t.append(b,s);
-    const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Borrar");
-    x.onclick=()=>{meals.splice(i,1);save();render()};
-    r.append(t,x);L.appendChild(r);
-  });
-}
-render();
-
-$("pick").onclick=()=>$("file").click();
-$("file").onchange=async e=>{
-  const f=e.target.files[0]; if(!f)return;
-  try{
-    const bm=await createImageBitmap(f), s=Math.min(1,1024/Math.max(bm.width,bm.height));
-    const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
-    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
-    const url=c.toDataURL("image/jpeg",.82);
-    b64=url.split(",")[1];
-    $("pv").src=url;$("pv").style.display="block";
-    $("go").disabled=false;$("go").className="";$("msg").textContent="Foto lista. Pulsa Analizar.";
-  }catch(err){$("msg").textContent="No se pudo leer la foto."}
+const $ = (id) => document.getElementById(id);
+const STATE_KEY = "mct:state:v1";
+const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const DEFAULT_SETTINGS = {
+  kcalDefault: 2500,
+  kcalWed: 2800,
+  kcalSun: 2900,
+  proteinGoal: 140,
+  proteinMin: 115,
+  targetKgPerWeek: 0.25,
 };
 
-function getKey(){
-  let k=null;try{k=localStorage.getItem("appkey")}catch(e){}
-  if(!k){k=prompt("Contraseña de la app:");if(k){try{localStorage.setItem("appkey",k)}catch(e){}}}
+function fmtDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function parseDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDays(iso, delta) {
+  const d = parseDate(iso);
+  d.setDate(d.getDate() + delta);
+  return fmtDate(d);
+}
+function shortDate(iso) {
+  const [, m, d] = iso.split("-");
+  return `${Number(d)}/${Number(m)}`;
+}
+function todayIso() {
+  return fmtDate(new Date());
+}
+
+function defaultState() {
+  return {
+    version: 1,
+    updatedAt: 0,
+    settings: { ...DEFAULT_SETTINGS },
+    mealsByDate: {},
+    weights: {},
+  };
+}
+
+function loadLocalState() {
+  let state = defaultState();
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...defaultState(),
+        ...parsed,
+        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+        mealsByDate: parsed.mealsByDate || {},
+        weights: parsed.weights || {},
+      };
+    }
+    // Migración automática del formato antiguo meals:YYYY-M-D
+    let migrated = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith("meals:")) continue;
+      const parts = k.slice(6).split("-").map(Number);
+      if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) continue;
+      const iso = `${parts[0]}-${String(parts[1]).padStart(2, "0")}-${String(parts[2]).padStart(2, "0")}`;
+      try {
+        const arr = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(arr) && arr.length && !state.mealsByDate[iso]) {
+          state.mealsByDate[iso] = arr.map((m, idx) => ({
+            id: m.id || `mig-${iso}-${idx}`,
+            n: String(m.n || "Comida"),
+            k: Math.round(Number(m.k) || 0),
+            p: Math.round(Number(m.p) || 0),
+            t: String(m.t || ""),
+            ts: m.ts || Date.now(),
+          }));
+          migrated = true;
+        }
+      } catch (_) {}
+    }
+    if (migrated) saveLocalState(state);
+  } catch (_) {}
+  return state;
+}
+
+function saveLocalState(s) {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(s));
+  } catch (_) {}
+}
+
+let state = loadLocalState();
+let selectedDate = todayIso();
+let analyticsRange = "30";
+let b64 = null;
+let cloudMode = "local"; // "ok" | "busy" | "local" | "offline" | "warn"
+let cloudNote = "Introduce tu contraseña para sincronizar con Vercel.";
+
+function getKey(interactive = false) {
+  let k = null;
+  try { k = localStorage.getItem("appkey"); } catch (_) {}
+  if (!k && interactive) {
+    k = prompt("Contraseña de la app:");
+    if (k) {
+      k = k.trim();
+      try { localStorage.setItem("appkey", k); } catch (_) {}
+    }
+  }
   return k;
 }
 
-$("go").onclick=async()=>{
-  if(!b64)return;
-  const key=getKey(); if(!key)return;
-  $("go").disabled=true;$("msg").textContent="Analizando…";
-  try{
-    const res=await fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({image:b64,note:$("note").value.trim()})});
-    if(res.status===401){try{localStorage.removeItem("appkey")}catch(e){}throw {m:"Contraseña incorrecta. Vuelve a pulsar Analizar."}}
-    if(!res.ok){
-      let detail="";
-      try{const err=await res.json();detail=err.detail||err.error||"";}catch(_){}
-      throw {m:"No se pudo analizar la foto"+(detail?" ("+detail+")":" (error "+res.status+")")+". Prueba de nuevo."};
+function setSyncStatus(mode, label, detail) {
+  cloudMode = mode;
+  const pill = $("syncBtn");
+  pill.className = "sync-pill " + (mode === "ok" ? "ok" : mode === "busy" ? "busy" : mode === "warn" ? "warn" : "");
+  $("syncTxt").textContent = label;
+  if (detail) cloudNote = detail;
+  $("cloudDetail").textContent = cloudNote;
+}
+
+function kcalGoalFor(iso) {
+  const dow = parseDate(iso).getDay();
+  const s = state.settings;
+  if (dow === 0) return s.kcalSun;
+  if (dow === 3) return s.kcalWed;
+  return s.kcalDefault;
+}
+
+// --- Cloud Sync API ---
+async function cloudRequest(method, body, interactive = false) {
+  const key = getKey(interactive);
+  if (!key) {
+    setSyncStatus("local", "Solo local", "Sin contraseña guardada. Pulsa «Sincronizar ahora» para iniciar sesión.");
+    return null;
+  }
+  if (!navigator.onLine) {
+    setSyncStatus("offline", "Sin conexión", "Trabajando offline. Tus datos se guardan en el dispositivo.");
+    return null;
+  }
+  setSyncStatus("busy", "Sincronizando…");
+  try {
+    const res = await fetch("/api/data", {
+      method,
+      headers: { "content-type": "application/json", "x-app-key": key },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 401) {
+      try { localStorage.removeItem("appkey"); } catch (_) {}
+      setSyncStatus("warn", "Clave inválida", "Contraseña incorrecta. Pulsa «Cambiar contraseña» para volver a conectarte.");
+      return null;
     }
-    const r=await res.json();
-    const k=Math.round(Number(r.kcal)), p=Math.round(Number(r.proteina_g));
-    if(!isFinite(k)||!isFinite(p))throw {m:"Respuesta no válida. Prueba de nuevo."};
-    meals.push({n:String(r.nombre||"Comida").slice(0,60),k,p,t:String(r.nota||"").slice(0,120)});
-    save();render();
-    b64=null;$("pv").style.display="none";$("note").value="";$("file").value="";
-    $("msg").textContent="Añadido. Recuerda que es una estimación.";
-  }catch(e){
-    $("msg").textContent=(e&&e.m)||"Error de conexión. Prueba de nuevo.";
-    $("go").disabled=false;
+    if (res.status === 503) {
+      const err = await res.json().catch(() => ({}));
+      setSyncStatus("local", "Solo local", err.detail || "Upstash Redis no está conectado todavía en Vercel. Los datos se guardan localmente.");
+      return null;
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      setSyncStatus("warn", "Error nube", err.detail || `Error HTTP ${res.status}`);
+      return null;
+    }
+    const remote = await res.json();
+    const hadLocal = Object.keys(state.mealsByDate).length > 0 || Object.keys(state.weights).length > 0;
+    const remoteEmpty = Object.keys(remote.mealsByDate || {}).length === 0 && Object.keys(remote.weights || {}).length === 0;
+    if (method === "GET" && hadLocal && remoteEmpty) {
+      // Primera sincronización: sube automáticamente los datos locales existentes
+      return await cloudRequest("POST", { action: "merge_local", data: state }, false);
+    }
+    state = {
+      ...defaultState(),
+      ...remote,
+      settings: { ...DEFAULT_SETTINGS, ...(remote.settings || {}) },
+      mealsByDate: remote.mealsByDate || {},
+      weights: remote.weights || {},
+    };
+    saveLocalState(state);
+    const ts = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    setSyncStatus("ok", "Sincronizado", `Sincronizado con la nube a las ${ts}.`);
+    renderAll();
+    return state;
+  } catch (e) {
+    setSyncStatus("offline", "Sin conexión", "No se pudo contactar con el servidor. Datos guardados en este dispositivo.");
+    return null;
+  }
+}
+
+async function applyMutation(localFn, payload) {
+  localFn();
+  state.updatedAt = Date.now();
+  saveLocalState(state);
+  renderAll();
+  await cloudRequest("POST", payload, false);
+}
+
+// --- Rendering: TODAY ---
+function renderToday() {
+  $("datePick").value = selectedDate;
+  const d = parseDate(selectedDate);
+  const dow = d.getDay();
+  const KG = kcalGoalFor(selectedDate);
+  const PG = state.settings.proteinGoal;
+  const dayLabel = DAYS[dow][0].toUpperCase() + DAYS[dow].slice(1);
+  $("subtitle").textContent = `${dayLabel} ${shortDate(selectedDate)} · objetivo ${KG.toLocaleString("es-ES")} kcal · ${PG} g prot`;
+  $("kg").textContent = "/ " + KG.toLocaleString("es-ES");
+  $("pg").textContent = "/ " + PG + " g";
+
+  const meals = state.mealsByDate[selectedDate] || [];
+  const k = meals.reduce((a, m) => a + m.k, 0);
+  const p = meals.reduce((a, m) => a + m.p, 0);
+  $("kc").textContent = Math.round(k).toLocaleString("es-ES");
+  $("pr").textContent = Math.round(p);
+  $("kb").style.width = Math.min(100, (k / KG) * 100) + "%";
+  $("pb").style.width = Math.min(100, (p / PG) * 100) + "%";
+
+  const diffK = KG - Math.round(k);
+  $("daySummary").textContent = diffK >= 0
+    ? `Te faltan ${diffK.toLocaleString("es-ES")} kcal`
+    : `+${Math.abs(diffK).toLocaleString("es-ES")} kcal sobre objetivo`;
+
+  const wToday = state.weights[selectedDate];
+  $("dayWeightBadge").textContent = wToday ? `Peso: ${wToday.kg.toFixed(1)} kg` : "";
+  $("mealsTitle").textContent = selectedDate === todayIso() ? "Comidas de hoy" : `Comidas del ${shortDate(selectedDate)}`;
+
+  const L = $("list");
+  L.textContent = "";
+  if (!meals.length) {
+    const e = document.createElement("div");
+    e.className = "mut";
+    e.style.padding = "6px 0";
+    e.textContent = "Aún no has añadido comidas este día.";
+    L.appendChild(e);
+    return;
+  }
+  meals.forEach((m, idx) => {
+    const r = document.createElement("div");
+    r.className = "item";
+    const t = document.createElement("div");
+    const b = document.createElement("b");
+    b.textContent = m.n;
+    const s = document.createElement("span");
+    s.className = "mut";
+    s.textContent = `${m.k} kcal · ${m.p} g proteína` + (m.t ? ` · ${m.t}` : "");
+    t.append(b, s);
+    const x = document.createElement("button");
+    x.className = "x";
+    x.type = "button";
+    x.textContent = "×";
+    x.setAttribute("aria-label", "Borrar comida");
+    x.onclick = () => {
+      const date = selectedDate;
+      applyMutation(
+        () => {
+          const arr = (state.mealsByDate[date] || []).filter((item, i) => (m.id ? item.id !== m.id : i !== idx));
+          if (arr.length) state.mealsByDate[date] = arr;
+          else delete state.mealsByDate[date];
+        },
+        { action: "delete_meal", date, id: m.id, index: idx }
+      );
+    };
+    r.append(t, x);
+    L.appendChild(r);
+  });
+}
+
+// --- Weight & Analytics Calculations ---
+function sortedWeights() {
+  return Object.entries(state.weights)
+    .map(([date, w]) => ({ date, kg: Number(w.kg), note: w.note || "", ts: w.ts || 0 }))
+    .filter((x) => Number.isFinite(x.kg))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function movingAvg7(weightsList) {
+  return weightsList.map((pt) => {
+    const tEnd = parseDate(pt.date).getTime();
+    const tStart = tEnd - 6 * 86400000;
+    const win = weightsList.filter((w) => {
+      const t = parseDate(w.date).getTime();
+      return t >= tStart && t <= tEnd;
+    });
+    const avg = win.reduce((s, w) => s + w.kg, 0) / win.length;
+    return { date: pt.date, avg };
+  });
+}
+
+function linearRegression(points) {
+  // points: [{ x: days, y: value }]
+  const n = points.length;
+  if (n < 2) return null;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const p of points) {
+    sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y;
+  }
+  const denom = n * sxx - sx * sx;
+  if (!denom) return null;
+  const slope = (n * sxy - sx * sy) / denom;
+  const intercept = (sy - slope * sx) / n;
+  return { slope, intercept };
+}
+
+function renderWeight() {
+  if (!$("wDate").value) $("wDate").value = todayIso();
+  const list = sortedWeights();
+  const ma = movingAvg7(list);
+  const kpiEl = $("weightKpis");
+
+  if (!list.length) {
+    kpiEl.innerHTML = `<div class="kpi" style="grid-column:1/-1"><div class="k-lbl">Sin registros aún</div><div class="k-sub">Añade tu primer peso arriba para ver la media móvil y tu evolución.</div></div>`;
+  } else {
+    const last = list[list.length - 1];
+    const first = list[0];
+    const lastMa = ma[ma.length - 1].avg;
+    const cutoff7 = addDays(last.date, -7);
+    const prev7 = [...list].reverse().find((w) => w.date <= cutoff7);
+    const delta7 = prev7 ? last.kg - prev7.kg : null;
+    const deltaAll = list.length > 1 ? last.kg - first.kg : null;
+    const fmtDelta = (v) => v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)} kg`;
+
+    kpiEl.innerHTML = `
+      <div class="kpi info"><div class="k-lbl">Último peso (${shortDate(last.date)})</div><div class="k-val">${last.kg.toFixed(1)} kg</div><div class="k-sub">${last.note || "Registro más reciente"}</div></div>
+      <div class="kpi good"><div class="k-lbl">Media móvil 7d</div><div class="k-val">${lastMa.toFixed(2)} kg</div><div class="k-sub">Suaviza fluctuaciones diarias</div></div>
+      <div class="kpi"><div class="k-lbl">Cambio últimos 7d</div><div class="k-val">${fmtDelta(delta7)}</div><div class="k-sub">${prev7 ? "vs " + shortDate(prev7.date) : "Necesita ≥7 días"}</div></div>
+      <div class="kpi"><div class="k-lbl">Cambio total</div><div class="k-val">${fmtDelta(deltaAll)}</div><div class="k-sub">Desde ${shortDate(first.date)}</div></div>
+    `;
+  }
+
+  $("weightCount").textContent = `${list.length} registro${list.length === 1 ? "" : "s"}`;
+  const container = $("weightList");
+  container.textContent = "";
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "mut";
+    e.textContent = "Todavía no hay pesos registrados.";
+    container.appendChild(e);
+    return;
+  }
+
+  const rev = [...list].reverse();
+  rev.forEach((w, idx) => {
+    const prev = rev[idx + 1];
+    const diff = prev ? w.kg - prev.kg : null;
+    const r = document.createElement("div");
+    r.className = "item";
+    const info = document.createElement("div");
+    info.style.cursor = "pointer";
+    info.title = "Pulsa para editar";
+    info.onclick = () => {
+      $("wDate").value = w.date;
+      $("wKg").value = w.kg;
+      $("wNote").value = w.note;
+      $("wKg").focus();
+    };
+    const b = document.createElement("b");
+    b.textContent = `${w.kg.toFixed(1)} kg` + (diff != null ? ` (${diff >= 0 ? "+" : ""}${diff.toFixed(1)})` : "");
+    const s = document.createElement("span");
+    s.className = "mut";
+    s.textContent = w.date + (w.note ? ` · ${w.note}` : "");
+    info.append(b, s);
+
+    const x = document.createElement("button");
+    x.className = "x";
+    x.type = "button";
+    x.textContent = "×";
+    x.setAttribute("aria-label", "Borrar peso");
+    x.onclick = () => {
+      applyMutation(
+        () => { delete state.weights[w.date]; },
+        { action: "delete_weight", date: w.date }
+      );
+    };
+    r.append(info, x);
+    container.appendChild(r);
+  });
+}
+
+// --- Rendering: ANALYTICS ---
+function renderAnalytics() {
+  const allWeights = sortedWeights();
+  const mealDates = Object.keys(state.mealsByDate).filter((d) => (state.mealsByDate[d] || []).length > 0).sort();
+  const today = todayIso();
+
+  let startIso;
+  if (analyticsRange === "all") {
+    const candidates = [allWeights[0]?.date, mealDates[0], addDays(today, -13)].filter(Boolean).sort();
+    startIso = candidates[0] || addDays(today, -13);
+  } else {
+    startIso = addDays(today, -(Number(analyticsRange) - 1));
+  }
+
+  const wRange = allWeights.filter((w) => w.date >= startIso && w.date <= today);
+  const allMaMap = new Map(movingAvg7(allWeights).map((x) => [x.date, x.avg]));
+
+  // Daily nutrition series for logged days in window
+  const dailyNutr = mealDates
+    .filter((d) => d >= startIso && d <= today)
+    .map((date) => {
+      const meals = state.mealsByDate[date] || [];
+      const kcal = meals.reduce((a, m) => a + m.k, 0);
+      const prot = meals.reduce((a, m) => a + m.p, 0);
+      const kGoal = kcalGoalFor(date);
+      return { date, kcal, prot, kGoal };
+    });
+
+  // Weight weekly rate via linear regression
+  let kgPerWeek = null;
+  let reg = null;
+  let regT0 = 0;
+  if (wRange.length >= 2) {
+    regT0 = parseDate(wRange[0].date).getTime();
+    const pts = wRange.map((w) => ({ x: (parseDate(w.date).getTime() - regT0) / 86400000, y: w.kg }));
+    const spanDays = pts[pts.length - 1].x;
+    if (spanDays >= 2) {
+      reg = linearRegression(pts);
+      if (reg) kgPerWeek = reg.slope * 7;
+    }
+  }
+
+  // Avg kcal, protein, adherence
+  const avgKcal = dailyNutr.length ? dailyNutr.reduce((a, d) => a + d.kcal, 0) / dailyNutr.length : null;
+  const avgProt = dailyNutr.length ? dailyNutr.reduce((a, d) => a + d.prot, 0) / dailyNutr.length : null;
+  const avgDeltaGoal = dailyNutr.length ? dailyNutr.reduce((a, d) => a + (d.kcal - d.kGoal), 0) / dailyNutr.length : null;
+  const kcalAdh = dailyNutr.length
+    ? Math.round((dailyNutr.filter((d) => Math.abs(d.kcal - d.kGoal) <= d.kGoal * 0.1).length / dailyNutr.length) * 100)
+    : null;
+  const protAdh = dailyNutr.length
+    ? Math.round((dailyNutr.filter((d) => d.prot >= state.settings.proteinMin).length / dailyNutr.length) * 100)
+    : null;
+
+  // TDEE estimate: TDEE = avgKcal - (kgPerDay * 7700)
+  let tdee = null;
+  if (avgKcal != null && reg && wRange.length >= 4 && dailyNutr.length >= 4) {
+    const span = (parseDate(wRange[wRange.length - 1].date) - parseDate(wRange[0].date)) / 86400000;
+    if (span >= 6) {
+      const est = Math.round(avgKcal - reg.slope * 7700);
+      if (est > 1000 && est < 6500) tdee = est;
+    }
+  }
+
+  // Current streak of logged days (meal or weight)
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const iso = addDays(today, -i);
+    const has = (state.mealsByDate[iso] && state.mealsByDate[iso].length > 0) || Boolean(state.weights[iso]);
+    if (has) streak++;
+    else if (i === 0) continue; // hoy todavía puede no estar registrado
+    else break;
+  }
+
+  const targetRate = state.settings.targetKgPerWeek;
+  const rateClass = kgPerWeek == null ? "" : Math.abs(kgPerWeek - targetRate) <= 0.18 ? "good" : "warn";
+
+  $("analyticsKpis").innerHTML = `
+    <div class="kpi ${rateClass}">
+      <div class="k-lbl">Ritmo de peso</div>
+      <div class="k-val">${kgPerWeek == null ? "—" : `${kgPerWeek >= 0 ? "+" : ""}${kgPerWeek.toFixed(2)} kg/sem`}</div>
+      <div class="k-sub">Objetivo: ${targetRate >= 0 ? "+" : ""}${targetRate} kg/sem</div>
+    </div>
+    <div class="kpi info">
+      <div class="k-lbl">TDEE estimado</div>
+      <div class="k-val">${tdee == null ? "—" : `${tdee.toLocaleString("es-ES")} kcal`}</div>
+      <div class="k-sub">${tdee == null ? "Necesita ≥7d peso y ≥4d comidas" : "Gasto diario real estimado"}</div>
+    </div>
+    <div class="kpi ${kcalAdh != null && kcalAdh >= 70 ? "good" : ""}">
+      <div class="k-lbl">Calorías (${dailyNutr.length}d)</div>
+      <div class="k-val">${avgKcal == null ? "—" : `${Math.round(avgKcal).toLocaleString("es-ES")} kcal`}</div>
+      <div class="k-sub">${kcalAdh == null ? "Sin datos" : `${kcalAdh}% en rango · ${avgDeltaGoal >= 0 ? "+" : ""}${Math.round(avgDeltaGoal)} vs obj.`}</div>
+    </div>
+    <div class="kpi ${protAdh != null && protAdh >= 75 ? "good" : ""}">
+      <div class="k-lbl">Proteína · Racha ${streak}d</div>
+      <div class="k-val">${avgProt == null ? "—" : `${Math.round(avgProt)} g/día`}</div>
+      <div class="k-sub">${protAdh == null ? "Sin datos" : `${protAdh}% días ≥ ${state.settings.proteinMin} g`}</div>
+    </div>
+  `;
+
+  drawWeightChart(wRange, allMaMap, reg, regT0);
+  drawBarChart("kcalChart", "kChartInfo", dailyNutr, "kcal", (d) => d.kGoal, (d) =>
+    Math.abs(d.kcal - d.kGoal) <= d.kGoal * 0.1 ? "var(--acc)" : "var(--acc2)", "kcal"
+  );
+  drawBarChart("protChart", "pChartInfo", dailyNutr, "prot", () => state.settings.proteinGoal, (d) =>
+    d.prot >= state.settings.proteinGoal ? "var(--acc2)" : d.prot >= state.settings.proteinMin ? "var(--acc)" : "var(--mut)", "g"
+  );
+  renderWeeklyTable(allWeights, mealDates);
+}
+
+function drawWeightChart(wRange, maMap, reg, regT0) {
+  const el = $("weightChart");
+  const info = $("wChartInfo");
+  if (!wRange.length) {
+    info.textContent = "";
+    el.innerHTML = `<div class="mut" style="padding:18px 0;text-align:center">Registra al menos 1 peso en la pestaña Peso para ver la gráfica.</div>`;
+    return;
+  }
+  const vals = wRange.flatMap((w) => [w.kg, maMap.get(w.date) || w.kg]);
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (maxV - minV < 1) { minV -= 0.5; maxV += 0.5; }
+  const padY = (maxV - minV) * 0.15;
+  minV -= padY; maxV += padY;
+  info.textContent = `${Math.min(...vals).toFixed(1)} – ${Math.max(...vals).toFixed(1)} kg`;
+
+  const W = 520, H = 190, L = 40, R = 12, T = 14, B = 26;
+  const tMin = parseDate(wRange[0].date).getTime();
+  const tMax = parseDate(wRange[wRange.length - 1].date).getTime();
+  const xOf = (date) => {
+    if (tMax === tMin) return (L + W - R) / 2;
+    return L + ((parseDate(date).getTime() - tMin) / (tMax - tMin)) * (W - L - R);
+  };
+  const yOf = (v) => T + ((maxV - v) / (maxV - minV)) * (H - T - B);
+
+  let grid = "";
+  for (let i = 0; i <= 3; i++) {
+    const v = minV + ((maxV - minV) * i) / 3;
+    const y = yOf(v);
+    grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--bd)" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${L - 5}" y="${y + 4}" text-anchor="end" fill="var(--mut)" font-size="10">${v.toFixed(1)}</text>`;
+  }
+
+  const maPts = wRange.map((w) => `${xOf(w.date).toFixed(1)},${yOf(maMap.get(w.date) || w.kg).toFixed(1)}`).join(" ");
+  let trendSvg = "";
+  if (reg && tMax > tMin) {
+    const y1 = yOf(reg.intercept + reg.slope * ((tMin - regT0) / 86400000));
+    const y2 = yOf(reg.intercept + reg.slope * ((tMax - regT0) / 86400000));
+    trendSvg = `<line x1="${L}" y1="${y1.toFixed(1)}" x2="${W - R}" y2="${y2.toFixed(1)}" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  }
+  const dots = wRange.map((w) => {
+    const cx = xOf(w.date).toFixed(1);
+    const cy = yOf(w.kg).toFixed(1);
+    return `<circle cx="${cx}" cy="${cy}" r="3.6" fill="var(--blue)"><title>${w.date}: ${w.kg.toFixed(1)} kg</title></circle>`;
+  }).join("");
+
+  const xLabels = wRange.length === 1
+    ? `<text x="${xOf(wRange[0].date)}" y="${H - 6}" text-anchor="middle" fill="var(--mut)" font-size="10">${shortDate(wRange[0].date)}</text>`
+    : `<text x="${L}" y="${H - 6}" text-anchor="start" fill="var(--mut)" font-size="10">${shortDate(wRange[0].date)}</text>` +
+      `<text x="${W - R}" y="${H - 6}" text-anchor="end" fill="var(--mut)" font-size="10">${shortDate(wRange[wRange.length - 1].date)}</text>`;
+
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de evolución de peso">
+    ${grid}${trendSvg}
+    <polyline points="${maPts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${xLabels}
+  </svg>`;
+}
+
+function drawBarChart(containerId, infoId, series, field, goalFn, colorFn, unit) {
+  const el = $(containerId);
+  const info = $(infoId);
+  if (!series.length) {
+    info.textContent = "";
+    el.innerHTML = `<div class="mut" style="padding:18px 0;text-align:center">Sin comidas registradas en este periodo.</div>`;
+    return;
+  }
+  const goals = series.map(goalFn);
+  const maxVal = Math.max(...series.map((d) => d[field]), ...goals) * 1.12;
+  const avgGoal = goals.reduce((a, b) => a + b, 0) / goals.length;
+  info.textContent = `Obj. medio ${Math.round(avgGoal)} ${unit}`;
+
+  const W = 520, H = 165, L = 40, R = 10, T = 12, B = 24;
+  const plotW = W - L - R;
+  const plotH = H - T - B;
+  const barGap = series.length > 25 ? 2 : 5;
+  const barW = Math.max(4, Math.min(28, (plotW - barGap * (series.length - 1)) / series.length));
+  const totalW = barW * series.length + barGap * (series.length - 1);
+  const startX = L + (plotW - totalW) / 2;
+  const yOf = (v) => T + (1 - v / maxVal) * plotH;
+
+  let grid = "";
+  for (let i = 0; i <= 2; i++) {
+    const v = (maxVal * i) / 2;
+    const y = yOf(v);
+    grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--bd)" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${L - 5}" y="${y + 4}" text-anchor="end" fill="var(--mut)" font-size="10">${Math.round(v)}</text>`;
+  }
+
+  const bars = series.map((d, i) => {
+    const x = startX + i * (barW + barGap);
+    const y = yOf(d[field]);
+    const h = Math.max(2, T + plotH - y);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${colorFn(d)}"><title>${d.date}: ${Math.round(d[field])} ${unit} (obj. ${goalFn(d)})</title></rect>`;
+  }).join("");
+
+  const gy = yOf(avgGoal).toFixed(1);
+  const goalLine = `<line x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}" stroke="var(--fg)" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  const xLabels = series.length === 1
+    ? `<text x="${startX + barW / 2}" y="${H - 6}" text-anchor="middle" fill="var(--mut)" font-size="10">${shortDate(series[0].date)}</text>`
+    : `<text x="${L}" y="${H - 6}" text-anchor="start" fill="var(--mut)" font-size="10">${shortDate(series[0].date)}</text>` +
+      `<text x="${W - R}" y="${H - 6}" text-anchor="end" fill="var(--mut)" font-size="10">${shortDate(series[series.length - 1].date)}</text>`;
+
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de ${field}">
+    ${grid}${bars}${goalLine}${xLabels}
+  </svg>`;
+}
+
+function weekKey(iso) {
+  // Lunes de esa semana en formato YYYY-MM-DD
+  const d = parseDate(iso);
+  const day = (d.getDay() + 6) % 7; // 0 = lunes
+  d.setDate(d.getDate() - day);
+  return fmtDate(d);
+}
+
+function renderWeeklyTable(allWeights, mealDates) {
+  const weeks = new Map();
+  const ensure = (wk) => {
+    if (!weeks.has(wk)) weeks.set(wk, { weights: [], kcals: [], prots: [] });
+    return weeks.get(wk);
+  };
+  for (const w of allWeights) ensure(weekKey(w.date)).weights.push(w.kg);
+  for (const d of mealDates) {
+    const meals = state.mealsByDate[d] || [];
+    const k = meals.reduce((a, m) => a + m.k, 0);
+    const p = meals.reduce((a, m) => a + m.p, 0);
+    const wk = ensure(weekKey(d));
+    wk.kcals.push(k);
+    wk.prots.push(p);
+  }
+
+  const tbody = $("weeklyTable").querySelector("tbody");
+  tbody.textContent = "";
+  const sorted = [...weeks.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  if (!sorted.length) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td colspan="6" class="mut" style="text-align:center;padding:12px">Aún no hay suficientes datos.</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  const rows = sorted.map(([wk, v], idx) => {
+    const avgW = v.weights.length ? v.weights.reduce((a, b) => a + b, 0) / v.weights.length : null;
+    const prevW = idx > 0 ? sorted[idx - 1][1].weights : [];
+    const prevAvgW = prevW.length ? prevW.reduce((a, b) => a + b, 0) / prevW.length : null;
+    const dW = avgW != null && prevAvgW != null ? avgW - prevAvgW : null;
+    const avgK = v.kcals.length ? Math.round(v.kcals.reduce((a, b) => a + b, 0) / v.kcals.length) : null;
+    const avgP = v.prots.length ? Math.round(v.prots.reduce((a, b) => a + b, 0) / v.prots.length) : null;
+    return { wk, avgW, dW, avgK, avgP, days: v.kcals.length };
+  }).reverse().slice(0, 12);
+
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${shortDate(r.wk)}</td>
+      <td>${r.avgW == null ? "—" : r.avgW.toFixed(1) + " kg"}</td>
+      <td>${r.dW == null ? "—" : (r.dW >= 0 ? "+" : "") + r.dW.toFixed(2)}</td>
+      <td>${r.avgK == null ? "—" : r.avgK.toLocaleString("es-ES")}</td>
+      <td>${r.avgP == null ? "—" : r.avgP + " g"}</td>
+      <td>${r.days}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderSettings() {
+  const s = state.settings;
+  $("sKcalDef").value = s.kcalDefault;
+  $("sKcalWed").value = s.kcalWed;
+  $("sKcalSun").value = s.kcalSun;
+  $("sProtGoal").value = s.proteinGoal;
+  $("sProtMin").value = s.proteinMin;
+  $("sKgWeek").value = s.targetKgPerWeek;
+  $("cloudDetail").textContent = cloudNote;
+}
+
+function renderAll() {
+  renderToday();
+  renderWeight();
+  renderAnalytics();
+  renderSettings();
+}
+
+// --- Navigation Tabs ---
+function openTab(name) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + name));
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  if (name === "analytics") renderAnalytics();
+  if (name === "weight") renderWeight();
+  if (name === "settings") renderSettings();
+}
+document.querySelectorAll("nav.tabs button").forEach((b) => {
+  b.onclick = () => openTab(b.dataset.tab);
+});
+
+// --- Date Navigation ---
+$("prevDay").onclick = () => { selectedDate = addDays(selectedDate, -1); renderToday(); };
+$("nextDay").onclick = () => { selectedDate = addDays(selectedDate, 1); renderToday(); };
+$("goToday").onclick = () => { selectedDate = todayIso(); renderToday(); };
+$("datePick").onchange = (e) => { if (e.target.value) { selectedDate = e.target.value; renderToday(); } };
+
+// --- Photo / Manual toggle ---
+$("modePhoto").onclick = () => {
+  $("modePhoto").className = "on"; $("modeManual").className = "";
+  $("panePhoto").style.display = "block"; $("paneManual").style.display = "none";
+};
+$("modeManual").onclick = () => {
+  $("modeManual").className = "on"; $("modePhoto").className = "";
+  $("paneManual").style.display = "block"; $("panePhoto").style.display = "none";
+};
+
+// --- Photo Analysis ---
+$("pick").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const bm = await createImageBitmap(f);
+    const s = Math.min(1, 1024 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bm.width * s);
+    c.height = Math.round(bm.height * s);
+    c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.82);
+    b64 = url.split(",")[1];
+    $("pv").src = url;
+    $("pv").style.display = "block";
+    $("go").disabled = false;
+    $("go").className = "";
+    $("msg").textContent = "Foto lista. Pulsa Analizar.";
+  } catch (err) {
+    $("msg").textContent = "No se pudo leer la foto.";
   }
 };
-$("clr").onclick=()=>{if(meals.length&&confirm("¿Vaciar las comidas de hoy?")){meals=[];save();render()}};
+
+$("go").onclick = async () => {
+  if (!b64) return;
+  const key = getKey(true);
+  if (!key) return;
+  $("go").disabled = true;
+  $("msg").textContent = "Analizando…";
+  try {
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-app-key": key },
+      body: JSON.stringify({ image: b64, note: $("note").value.trim() }),
+    });
+    if (res.status === 401) {
+      try { localStorage.removeItem("appkey"); } catch (_) {}
+      throw { m: "Contraseña incorrecta. Vuelve a pulsar Analizar." };
+    }
+    if (!res.ok) {
+      let detail = "";
+      try { const err = await res.json(); detail = err.detail || err.error || ""; } catch (_) {}
+      throw { m: "No se pudo analizar la foto" + (detail ? ` (${detail})` : ` (error ${res.status})`) + ". Prueba de nuevo." };
+    }
+    const r = await res.json();
+    const k = Math.round(Number(r.kcal));
+    const p = Math.round(Number(r.proteina_g));
+    if (!Number.isFinite(k) || !Number.isFinite(p)) throw { m: "Respuesta no válida. Prueba de nuevo." };
+    const meal = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      n: String(r.nombre || "Comida").slice(0, 80),
+      k,
+      p,
+      t: String(r.nota || "").slice(0, 160),
+      ts: Date.now(),
+    };
+    const date = selectedDate;
+    await applyMutation(
+      () => {
+        state.mealsByDate[date] = [...(state.mealsByDate[date] || []), meal];
+      },
+      { action: "add_meal", date, meal }
+    );
+    b64 = null;
+    $("pv").style.display = "none";
+    $("note").value = "";
+    $("file").value = "";
+    $("msg").textContent = "Añadido y guardado. Recuerda que es una estimación.";
+  } catch (e) {
+    $("msg").textContent = (e && e.m) || "Error de conexión. Prueba de nuevo.";
+    $("go").disabled = false;
+  }
+};
+
+// --- Manual Meal Submit ---
+$("paneManual").onsubmit = async (e) => {
+  e.preventDefault();
+  const meal = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    n: $("mName").value.trim().slice(0, 80) || "Comida",
+    k: Math.round(Number($("mKcal").value)),
+    p: Math.round(Number($("mProt").value)),
+    t: $("mNote").value.trim().slice(0, 160),
+    ts: Date.now(),
+  };
+  if (!Number.isFinite(meal.k) || !Number.isFinite(meal.p)) return;
+  const date = selectedDate;
+  await applyMutation(
+    () => {
+      state.mealsByDate[date] = [...(state.mealsByDate[date] || []), meal];
+    },
+    { action: "add_meal", date, meal }
+  );
+  $("paneManual").reset();
+};
+
+$("clr").onclick = () => {
+  const date = selectedDate;
+  const meals = state.mealsByDate[date] || [];
+  if (meals.length && confirm(`¿Vaciar las comidas del ${shortDate(date)}?`)) {
+    applyMutation(
+      () => { delete state.mealsByDate[date]; },
+      { action: "clear_day", date }
+    );
+  }
+};
+
+// --- Weight Submit ---
+$("weightForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const date = $("wDate").value;
+  const kg = Math.round(Number($("wKg").value) * 100) / 100;
+  const note = $("wNote").value.trim().slice(0, 140);
+  if (!date || !Number.isFinite(kg) || kg < 20 || kg > 350) {
+    $("wmsg").textContent = "Introduce un peso válido entre 20 y 350 kg.";
+    return;
+  }
+  const weight = { kg, note, ts: Date.now() };
+  await applyMutation(
+    () => { state.weights[date] = weight; },
+    { action: "set_weight", date, weight }
+  );
+  $("wKg").value = "";
+  $("wNote").value = "";
+  $("wmsg").textContent = `Guardado: ${kg.toFixed(1)} kg (${date}).`;
+};
+
+// --- Analytics Range ---
+$("rangeSeg").querySelectorAll("button").forEach((b) => {
+  b.onclick = () => {
+    analyticsRange = b.dataset.r;
+    $("rangeSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    renderAnalytics();
+  };
+});
+
+// --- Settings ---
+$("settingsForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const next = {
+    kcalDefault: Number($("sKcalDef").value),
+    kcalWed: Number($("sKcalWed").value),
+    kcalSun: Number($("sKcalSun").value),
+    proteinGoal: Number($("sProtGoal").value),
+    proteinMin: Number($("sProtMin").value),
+    targetKgPerWeek: Number($("sKgWeek").value),
+  };
+  await applyMutation(
+    () => { state.settings = { ...state.settings, ...next }; },
+    { action: "update_settings", settings: next }
+  );
+  $("smsg").textContent = "Objetivos guardados.";
+};
+
+$("syncBtn").onclick = () => cloudRequest("GET", null, true);
+$("btnPull").onclick = () => cloudRequest("GET", null, true);
+$("btnPushLocal").onclick = () => cloudRequest("POST", { action: "merge_local", data: state }, true);
+$("btnChangeKey").onclick = () => {
+  const k = prompt("Nueva contraseña de la app:");
+  if (k && k.trim()) {
+    try { localStorage.setItem("appkey", k.trim()); } catch (_) {}
+    cloudRequest("GET", null, false);
+  }
+};
+
+// --- Export / Import ---
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$("btnExportJson").onclick = () => {
+  downloadFile(`mycalorytracker-${todayIso()}.json`, JSON.stringify(state, null, 2), "application/json");
+};
+
+$("btnExportCsv").onclick = () => {
+  const dates = new Set([...Object.keys(state.mealsByDate), ...Object.keys(state.weights)]);
+  const rows = ["fecha,kcal,proteina_g,objetivo_kcal,peso_kg,nota_peso"];
+  [...dates].sort().forEach((d) => {
+    const meals = state.mealsByDate[d] || [];
+    const k = meals.reduce((a, m) => a + m.k, 0);
+    const p = meals.reduce((a, m) => a + m.p, 0);
+    const w = state.weights[d];
+    const note = w && w.note ? `"${w.note.replace(/"/g, '""')}"` : "";
+    rows.push(`${d},${meals.length ? k : ""},${meals.length ? p : ""},${kcalGoalFor(d)},${w ? w.kg : ""},${note}`);
+  });
+  downloadFile(`mycalorytracker-${todayIso()}.csv`, rows.join("\n"), "text/csv;charset=utf-8");
+};
+
+$("btnImportJson").onclick = () => $("importFile").click();
+$("importFile").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const parsed = JSON.parse(await f.text());
+    if (!parsed || typeof parsed !== "object") throw new Error("Formato inválido");
+    if (!confirm("¿Restaurar esta copia? Se fusionará/reemplazará el estado actual.")) return;
+    const next = {
+      ...defaultState(),
+      ...parsed,
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+      mealsByDate: parsed.mealsByDate || {},
+      weights: parsed.weights || {},
+    };
+    await applyMutation(
+      () => { state = next; },
+      { action: "import_all", data: next }
+    );
+    $("smsg").textContent = "Copia importada correctamente.";
+  } catch (err) {
+    alert("No se pudo importar el archivo JSON.");
+  } finally {
+    $("importFile").value = "";
+  }
+};
+
+// --- PWA Registration & Install Prompt ---
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $("installBanner").classList.add("show");
+  $("installBtnSettings").style.display = "inline-block";
+});
+
+async function triggerInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $("installBanner").classList.remove("show");
+  $("installBtnSettings").style.display = "none";
+}
+$("installBtn").onclick = triggerInstall;
+$("installBtnSettings").onclick = triggerInstall;
+$("dismissInstall").onclick = () => $("installBanner").classList.remove("show");
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+window.addEventListener("online", () => {
+  if (getKey(false)) cloudRequest("GET", null, false);
+});
+window.addEventListener("offline", () => {
+  setSyncStatus("offline", "Sin conexión", "Trabajando offline. Tus datos se guardan en el dispositivo.");
+});
+
+// --- Init ---
+const urlTab = new URLSearchParams(location.search).get("tab");
+if (["today", "weight", "analytics", "settings"].includes(urlTab)) openTab(urlTab);
+renderAll();
+if (getKey(false)) {
+  cloudRequest("GET", null, false);
+} else {
+  setSyncStatus("local", "Solo local", "Pulsa «Sincronizar ahora» e introduce tu contraseña para conectar con la nube.");
+}
 </script>
 </body>
 </html>

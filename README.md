@@ -1,25 +1,47 @@
-# Contador de comidas por foto
+# MyCaloryTracker (PWA)
 
-Estructura (debe quedar así):
+Aplicación web progresiva (PWA) alojada en **https://mycalorytracker.vercel.app/** para registrar comidas (por foto con IA o manualmente), peso corporal, sincronización persistente en la nube y analítica avanzada.
+
+## Estructura
 
 ```
 index.html
-api/analyze.js
+manifest.webmanifest
+sw.js
+icons/
+  icon.svg
+  icon-192.png
+  icon-512.png
+api/
+  _lib.js
+  analyze.js
+  data.js
 ```
 
-## Pasos para publicarla
+## Configuración en Vercel
 
-1. **Clave de la API:** entra en console.anthropic.com, crea una cuenta, añade saldo y genera una API key. En la sección de límites de gasto, pon un tope mensual bajo (por ejemplo 5 o 10 dólares).
-2. **Subir los archivos a GitHub:** crea un repositorio nuevo. Pulsa "Add file > Create new file", escribe el nombre `index.html` y pega el contenido. Repite con el nombre `api/analyze.js` (al escribir la barra se crea la carpeta).
-3. **Vercel:** entra en vercel.com con tu cuenta de GitHub, pulsa "Add New > Project" e importa ese repositorio.
-4. **Variables de entorno** (antes de pulsar Deploy, en "Environment Variables"):
-   - `ANTHROPIC_API_KEY` = tu clave
-   - `APP_PASSWORD` = una contraseña que te inventes
-5. Pulsa **Deploy**. Vercel te dará una dirección tipo `tu-proyecto.vercel.app`.
-6. Abre la dirección, haz una foto, pulsa Analizar e introduce tu contraseña la primera vez. Se queda guardada en ese dispositivo.
+### 1. Variables de entorno básicas
+En **Vercel → Tu proyecto → Settings → Environment Variables**:
+- `ANTHROPIC_API_KEY` = tu clave de `console.anthropic.com`
+- `APP_PASSWORD` = tu contraseña personal de acceso
+- `MODEL` *(opcional)* = modelo de Claude (por defecto `claude-haiku-5-5`)
 
-## Notas
+### 2. Activar persistencia en la nube (Upstash Redis — gratis)
+1. En el panel de tu proyecto en Vercel, abre la pestaña **Storage**.
+2. Pulsa **Create Database → Upstash → Upstash for Redis** (plan gratuito).
+3. Conéctala a tu proyecto `mycalorytracker` (Vercel añadirá automáticamente `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` o `KV_REST_API_URL` y `KV_REST_API_TOKEN`).
+4. Haz **Redeploy** (o `git push`).
 
-- El modelo por defecto es `claude-haiku-5-5`. Para cambiarlo, añade la variable `MODEL` con otro nombre de modelo.
-- El historial del día se guarda en el navegador de cada dispositivo.
-- Nunca pegues la API key dentro de `index.html`.
+La app funciona también **en modo local/offline** y sincroniza automáticamente tus datos locales con la nube en cuanto conectes Upstash Redis.
+
+## Instalar como PWA
+
+- **Android (Chrome):** abre `https://mycalorytracker.vercel.app/` y pulsa **Instalar** en el banner (o menú `⋮` → *Instalar aplicación*).
+- **iPhone (Safari):** abre la URL → botón **Compartir** → **Añadir a pantalla de inicio**.
+
+## Funcionalidades incluidas
+
+- **Hoy:** selector de fecha, objetivos diarios de calorías/proteína, análisis de foto con Claude y entrada manual.
+- **Peso:** registro de peso por fecha con notas, media móvil de 7 días y variación semanal/total.
+- **Analítica:** selector de rango (`7d`, `14d`, `30d`, `90d`, `Todo`), ritmo semanal por regresión lineal (`kg/sem`), **TDEE estimado**, adherencia de calorías/proteína, racha de días, gráficas SVG (peso + media móvil + tendencia, calorías, proteína) y tabla de resumen semanal.
+- **Ajustes y copias de seguridad:** edición de objetivos, sincronización manual y exportación/importación en JSON y CSV.
